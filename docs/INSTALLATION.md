@@ -15,4 +15,8 @@ On macOS with Homebrew, install `python` and `ffmpeg`, then use the same venv an
 
 Run `v2k doctor` after installation. Use `pip install .` for frame extraction and subtitle imports without Faster Whisper. Install Tesseract and the needed language data through your platform's package manager to use OCR. Use `pip install '.[dev]'` for local tests and package builds. CUDA setup is in the [hardware guide](HARDWARE_GUIDE.md).
 
-Once a release has been published, pip can install the checkout directly from a Git repository using a `git+https` URL with the `v0.1.0` ref and `transcription` extra.
+To install the tagged release directly from GitHub in an activated virtual environment:
+
+```sh
+pip install 'video2knowledge[transcription] @ git+https://github.com/varmaakhil1/video2knowledge.git@v0.1.0'
+```

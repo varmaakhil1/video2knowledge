@@ -1,8 +1,43 @@
 # Video2Knowledge
 
-Turn any video into AI-ready knowledge.
+**Turn any video into AI-ready knowledge.**
 
-Video2Knowledge turns local videos into timestamped transcripts, native screenshots and evidence records you can cite. Use the resulting files to review demonstrations, supply context to an AI assistant or build a search index.
+[![CI](https://github.com/varmaakhil1/video2knowledge/actions/workflows/ci.yml/badge.svg)](https://github.com/varmaakhil1/video2knowledge/actions/workflows/ci.yml)
+[![MIT license](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/varmaakhil1/video2knowledge/blob/main/LICENSE)
+
+Video2Knowledge extracts timestamped speech and visual evidence from local videos. Use it to review a lecture, find a step in a software demonstration, give an AI assistant source context, or build a retrieval-augmented generation (RAG) index.
+
+- **Transcribe locally.** Faster Whisper produces timed segments and optional word timestamps. Change audio tempo without changing the source video. The transcript still points to the original timeline. Import existing SRT, VTT, or JSON transcripts when available.
+- **Capture visual evidence.** Save native-resolution screenshots at intervals, scene changes, or requested times. Curate frames and review contact sheets. Optional Tesseract OCR adds on-screen text.
+- **Retrieve and package.** Query by timestamp, keyword, chapter, or evidence ID. Export aligned speech and screenshots as Markdown, subtitles, JSONL, PDF, or ZIP. The optional RAG export retains source references.
+- **Resume long runs.** Reuse completed speech chunks and verified frame outputs. Source and settings checks protect against stale results.
+
+## Install
+
+Install Python 3.11+ and make FFmpeg and FFprobe available on PATH. On Ubuntu:
+
+```sh
+sudo apt install python3 python3-venv ffmpeg
+python3 -m venv .venv
+. .venv/bin/activate
+pip install 'video2knowledge[transcription] @ git+https://github.com/varmaakhil1/video2knowledge.git@v0.1.0'
+v2k doctor
+```
+
+From an existing checkout, use `pip install '.[transcription]'`. For frame extraction and subtitle imports alone, use `pip install .`. See [platform installation instructions](docs/INSTALLATION.md).
+
+## Quick start
+
+```sh
+v2k extract video.mp4 --preset fast --device cpu -o output/demo
+v2k validate output/demo --source-file video.mp4
+v2k retrieve output/demo --start 00:00:10 --end 00:00:20
+v2k export output/demo --format rag
+```
+
+Use `--tempo 0.75` to slow transcription audio while preserving pitch. Use `--device cuda` with a compatible NVIDIA runtime, or omit the flag for automatic device selection. CPU int8 is the tested baseline; a CUDA attempt exercised CPU fallback. A first transcription can download model files. Pass a complete local model directory to `--model` for offline use. [Hardware and CUDA setup](docs/HARDWARE_GUIDE.md)
+
+## How it works
 
 ```mermaid
 flowchart LR
@@ -15,36 +50,39 @@ flowchart LR
     E --> G["Optional RAG JSONL"]
 ```
 
-## Quick start
+Start with `MASTER_INDEX.md`, then provide the relevant transcript and evidence to your AI assistant. Ask for citations to evidence IDs and source timestamps. RAG indexes and retrieves those records as needed. Both workflows prepare context. Training or fine-tuning is a separate workflow that updates model weights.
 
-Install Python 3.11+ and FFmpeg with FFprobe. From the repository root:
+## Synthetic demonstration
 
-```sh
-python3 -m venv .venv
-. .venv/bin/activate
-pip install '.[transcription]'
-v2k doctor
-v2k extract video.mp4 --preset fast --device cpu -o output/demo
-v2k validate output/demo --source-file video.mp4
-v2k retrieve output/demo --start 00:00:10 --end 00:00:20
+Explore the [source video](examples/ruler.mp4), [example package](examples/ruler-evidence.zip), and [reproduction commands](examples/README.md).
+
+![Native screenshot from the synthetic ruler demonstration](examples/ruler-frame.jpg)
+
+```text
+output/demo/
+├── MASTER_INDEX.md
+├── VIDEO_METADATA.json
+├── TRANSCRIPT.md
+├── TRANSCRIPT.srt
+├── EVIDENCE.jsonl
+├── SCREENSHOT_INDEX.json
+├── frames/
+├── CONTACT_SHEETS.pdf
+├── QUALITY_REPORT.md
+└── AI_PACKAGE.zip
 ```
 
-The first transcription may download model weights. A local Faster Whisper model directory keeps extraction offline. For visual or imported-transcript workflows, install with `pip install .`. Extraction and OCR run locally. OCR requires an optional Tesseract executable and language data.
+## Compatibility and privacy
 
-Outputs include `MASTER_INDEX.md`, `VIDEO_METADATA.json`, transcript documents and subtitles, `SCREENSHOT_INDEX.json`, native images in `frames/`, `EVIDENCE.jsonl`, quality reports and `AI_PACKAGE.zip`. For visual review, open the PNG or PDF contact sheets. See [output formats](docs/OUTPUT_FORMATS.md) and the [synthetic example](examples/README.md).
+Common local inputs include MP4, MKV, MOV, AVI, WebM, M4V, and audio formats supported by the configured FFmpeg demuxers. The real extraction and clean wheel installation were tested on Ubuntu 24.04 with Python 3.12. Debian, WSL2, native Windows, and macOS instructions are available; those platforms are unverified.
 
-Start with the master index and transcript when supplying AI context. Add evidence and screenshots as needed, and request citations to evidence IDs and timestamps. [Upload guide and prompt templates](docs/AI_UPLOAD_GUIDE.md)
+Extraction and optional OCR run locally. Review exports before sharing them because they can contain source filenames, speech, and visible text. Decoder output can mishear speech, miss visual changes, or produce uncertain OCR. Verify important details against the source. [Privacy](docs/PRIVACY.md) · [Limitations](docs/LIMITATIONS.md) · [Troubleshooting](docs/TROUBLESHOOTING.md)
 
-RAG exports add searchable chunks with source references. RAG ingestion involves indexing and retrieving these chunks. Context preparation and RAG leave model weights untouched. Training or fine-tuning is a separate workflow. [RAG integration](docs/RAG_INTEGRATION.md)
+## Documentation and contributing
 
-## Documentation
+- [Getting started](docs/GETTING_STARTED.md), [CLI reference](docs/CLI_REFERENCE.md), and [configuration](docs/CONFIGURATION.md)
+- [Output formats](docs/OUTPUT_FORMATS.md), [AI upload and prompts](docs/AI_UPLOAD_GUIDE.md), and [RAG integration](docs/RAG_INTEGRATION.md)
+- [Architecture](docs/ARCHITECTURE.md), [release readiness](docs/RELEASE_READINESS.md), and [roadmap](docs/ROADMAP.md)
+- [Contributing](CONTRIBUTING.md) and [security reporting](SECURITY.md)
 
-- [Getting started](docs/GETTING_STARTED.md) and [installation](docs/INSTALLATION.md)
-- [CLI reference](docs/CLI_REFERENCE.md) and [configuration](docs/CONFIGURATION.md)
-- [Architecture](docs/ARCHITECTURE.md) and [hardware](docs/HARDWARE_GUIDE.md)
-- [Privacy](docs/PRIVACY.md), [limitations](docs/LIMITATIONS.md) and [troubleshooting](docs/TROUBLESHOOTING.md)
-- [Contributing](CONTRIBUTING.md), [roadmap](docs/ROADMAP.md) and [security reporting](SECURITY.md)
-
-Common FFmpeg-decodable inputs include MP4, MKV, MOV, AVI, WebM and M4V. Audio-only files can produce transcript and text evidence. CPU is supported. NVIDIA CUDA is optional. Actual performance varies with model, codecs and hardware.
-
-Original project code is [MIT-licensed](LICENSE). See [third-party acknowledgements](docs/THIRD_PARTY.md) for software, tools and model licensing.
+Project code is [MIT-licensed](LICENSE). FFmpeg builds, model weights, and other dependencies carry their own terms. [Third-party acknowledgements](docs/THIRD_PARTY.md)
