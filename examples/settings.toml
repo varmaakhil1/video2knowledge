@@ -1,0 +1,9 @@
+[extraction]
+device = "cpu"
+model = "tiny"
+interval = 5
+modes = ["interval", "scene", "requested"]
+max_frames = 16
+curated = 8
+tempo = 0.75
+rag = true

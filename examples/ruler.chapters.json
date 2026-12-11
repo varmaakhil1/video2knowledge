@@ -1,0 +1,19 @@
+{
+  "chapters": [
+    {
+      "title": "Choose a ruler",
+      "start": 0,
+      "end": 5
+    },
+    {
+      "title": "Align the object",
+      "start": 5,
+      "end": 10
+    },
+    {
+      "title": "Read the mark",
+      "start": 10,
+      "end": 15
+    }
+  ]
+}

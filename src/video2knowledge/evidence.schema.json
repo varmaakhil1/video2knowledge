@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Video2Knowledge evidence record",
+  "type": "object",
+  "required": ["schema_version", "id", "source_id", "source_sha256", "start", "end", "transcript", "screenshots", "extraction_method", "quality_flags"],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "id": {"type": "string", "minLength": 1},
+    "source_id": {"type": "string", "minLength": 1},
+    "source_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "start": {"type": "number", "minimum": 0},
+    "end": {"type": "number", "minimum": 0},
+    "transcript": {"type": "string"},
+    "translated_transcript": {"type": "string"},
+    "screenshots": {"type": "array", "uniqueItems": true, "items": {"type": "string"}},
+    "ocr": {"type": "array", "items": {"type": "object", "required": ["screenshot_id", "text"], "properties": {"screenshot_id": {"type": "string"}, "text": {"type": "string"}}}},
+    "chapter": {"type": "string"},
+    "extraction_method": {"enum": ["speech", "frames", "speech-and-frames"]},
+    "quality_flags": {"type": "array", "items": {"type": "string"}},
+    "visual_description": {"type": "string"},
+    "user_annotations": {"type": "array", "items": {"type": "string"}}
+  }
+}

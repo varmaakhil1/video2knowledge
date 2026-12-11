@@ -1,0 +1,8 @@
+cff-version: 1.2.0
+message: "If you use this software, cite it using the metadata below."
+title: Video2Knowledge
+type: software
+authors:
+  - name: Video2Knowledge contributors
+version: 0.1.0
+license: MIT
