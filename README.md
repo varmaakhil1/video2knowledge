@@ -1,3 +1,5 @@
+![Video2Knowledge](assets/cover.svg)
+
 # Video2Knowledge
 
 **Turn any video into AI-ready knowledge.**
@@ -11,6 +13,27 @@ Video2Knowledge extracts timestamped speech and visual evidence from local video
 - **Capture visual evidence.** Save native-resolution screenshots at intervals, scene changes, or requested times. Curate frames and review contact sheets. Optional Tesseract OCR adds on-screen text.
 - **Retrieve and package.** Query by timestamp, keyword, chapter, or evidence ID. Export aligned speech and screenshots as Markdown, subtitles, JSONL, PDF, or ZIP. The optional RAG export retains source references.
 - **Resume long runs.** Reuse completed speech chunks and verified frame outputs. Source and settings checks protect against stale results.
+
+![Speech and frames converge on timestamped evidence](diagrams/pipeline.svg)
+
+## Inspect a result in one minute
+
+[Play the 15-second synthetic video](examples/ruler.mp4) → [inspect a frame](examples/ruler-frame.jpg) → [read the evidence](examples/ruler-evidence.jsonl).
+
+The first segment spans 0.06–2.76 seconds. The tiny model misheard “ruler” as “root lard”. Keeping source timestamps lets a reviewer catch that error before using it downstream.
+
+The first retrieval document generated from the sample evidence contains these fields (excerpt):
+
+```json
+{
+  "id": "79583a3673d7182f-document-000001",
+  "start": 0.06,
+  "end": 2.76,
+  "evidence_ids": [
+    "79583a3673d7182f-evidence-000001"
+  ]
+}
+```
 
 ## Install
 
@@ -36,6 +59,10 @@ v2k export output/demo --format rag
 ```
 
 Use `--tempo 0.75` to slow transcription audio while preserving pitch. Use `--device cuda` with a compatible NVIDIA runtime, or omit the flag for automatic device selection. CPU int8 is the tested baseline; a CUDA attempt exercised CPU fallback. A first transcription can download model files. Pass a complete local model directory to `--model` for offline use. [Hardware and CUDA setup](docs/HARDWARE_GUIDE.md)
+
+## Recovery and privacy
+
+After an interrupted extraction, keep the source and settings unchanged and run `v2k resume output/demo`. Completed chunks can be reused. If source verification fails, extract to a fresh directory. Review frames, OCR and speech for personal information before sharing exports. Local processing may still require an initial model download. See [limitations](docs/LIMITATIONS.md) and [privacy](docs/PRIVACY.md).
 
 ## How it works
 
@@ -86,3 +113,6 @@ Extraction and optional OCR run locally. Review exports before sharing them beca
 - [Contributing](CONTRIBUTING.md) and [security reporting](SECURITY.md)
 
 Project code is [MIT-licensed](LICENSE). FFmpeg builds, model weights, and other dependencies carry their own terms. [Third-party acknowledgements](docs/THIRD_PARTY.md)
+
+
+[Engineering assessment](CASE-STUDY.md)
